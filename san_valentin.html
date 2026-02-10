@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>San Valentín 💖</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Press Start 2P', cursive;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(#87ceeb, #ffc0cb);
+}
+
+/* 🌥️ Fondo con nubes */
+.cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.7;
+    animation: clouds linear infinite;
+}
+
+.cloud::before,
+.cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+.cloud::before {
+    width: 60%;
+    height: 60%;
+    top: -30%;
+    left: 10%;
+}
+
+.cloud::after {
+    width: 50%;
+    height: 50%;
+    top: -20%;
+    right: 10%;
+}
+
+@keyframes clouds {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(120vw); }
+}
+
+/* 🎞️ Pantallas */
+.screen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 100%;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transition: left 0.6s ease;
+    text-align: center;
+    padding: 20px;
+}
+
+.screen.active { left: 0; }
+.screen.exit { left: -100%; }
+
+h1 {
+    font-size: 1.2rem;
+    text-shadow: 2px 2px #ff4d6d;
+}
+
+/* 🎮 Botones */
+.buttons {
+    position: relative;
+    margin-top: 40px;
+    width: 100%;
+    height: 200px;
+}
+
+button {
+    font-family: 'Press Start 2P', cursive;
+    padding: 18px 25px;
+    font-size: 0.9rem;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+#yes {
+    background: #4CAF50;
+    color: white;
+}
+
+#no {
+    background: #ff4d6d;
+    color: white;
+    position: absolute;
+    left: 55%;
+    top: 60%;
+}
+
+.big {
+    transform: scale(1.6);
+}
+
+/* 💖 Corazones */
+.heart {
+    position: absolute;
+    font-size: 24px;
+    animation: float 4s linear infinite;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh); opacity: 1; }
+    to { transform: translateY(-10vh); opacity: 0; }
+}
+
+/* 🖋️ Marca de agua */
+.watermark {
+    position: fixed;
+    bottom: 8px;
+    right: 10px;
+    font-size: 0.45rem;
+    opacity: 0.6;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 Música -->
+<audio id="music" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ☁️ Nubes -->
+<div class="cloud" style="width:120px;height:60px;top:15%;animation-duration:25s;"></div>
+<div class="cloud" style="width:180px;height:80px;top:40%;animation-duration:35s;"></div>
+<div class="cloud" style="width:140px;height:70px;top:65%;animation-duration:30s;"></div>
+
+<!-- 🖋️ Marca -->
+<div class="watermark">Para Kuisita Quiroz</div>
+
+<!-- Inicio -->
+<div id="start" class="screen active">
+    <h1>San Valentín</h1>
+    <p style="font-size:0.7rem;margin-top:30px;">Toca la pantalla</p>
+</div>
+
+<!-- Pregunta -->
+<div id="question" class="screen">
+    <h1>¿Quieres ser mi San Valentín?</h1>
+    <div class="buttons">
+        <button id="yes">Sí</button>
+        <button id="no">No</button>
+    </div>
+</div>
+
+<!-- Final -->
+<div id="final" class="screen">
+    <h1>
+        Eres la niña más maravillosa del mapamundi,<br><br>
+        nos vemos este 14 de febrero :)
+    </h1>
+</div>
+
+<script>
+const start = document.getElementById("start");
+const question = document.getElementById("question");
+const finalScreen = document.getElementById("final");
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const music = document.getElementById("music");
+
+let noCount = 0;
+
+function changeScreen(from, to) {
+    from.classList.add("exit");
+    setTimeout(() => {
+        from.classList.remove("active", "exit");
+        to.classList.add("active");
+    }, 600);
+}
+
+// Iniciar con toque
+document.body.addEventListener("click", () => {
+    if (start.classList.contains("active")) {
+        changeScreen(start, question);
+        music.volume = 0.6;
+        music.play();
+    }
+});
+
+// NO agresivo pero controlado
+noBtn.addEventListener("click", () => {
+    noCount++;
+
+    const maxX = window.innerWidth - 120;
+    const maxY = window.innerHeight - 300;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+
+    if (noCount >= 5) {
+        noBtn.style.display = "none";
+        yesBtn.classList.add("big");
+        yesBtn.textContent = "andale sisisisi?";
+    }
+});
+
+// SÍ
+yesBtn.addEventListener("click", () => {
+    changeScreen(question, finalScreen);
+    createHearts();
+});
+
+function createHearts() {
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "❤️";
+        heart.style.left = Math.random() * 100 + "vw";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 4000);
+    }, 300);
+}
+</script>
+
+</body>
+</html>
